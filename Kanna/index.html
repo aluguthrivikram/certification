@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Certificate Generator</title>
+
+
+    <style>
+
+        /* =====================================================
+           RESET
+        ===================================================== */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+
+        /* =====================================================
+           BODY
+        ===================================================== */
+
+        body {
+
+            font-family:
+                Arial,
+                Helvetica,
+                sans-serif;
+
+            min-height: 100vh;
+
+            padding: 30px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #eef4fb,
+                    #dfe9f5
+                );
+
+            color: #222;
+        }
+
+
+        /* =====================================================
+           MAIN CONTAINER
+        ===================================================== */
+
+        .container {
+
+            width: 100%;
+
+            max-width: 1450px;
+
+            margin: auto;
+        }
+
+
+        /* =====================================================
+           HEADER
+        ===================================================== */
+
+        .header {
+
+            text-align: center;
+
+            margin-bottom: 25px;
+        }
+
+
+        .header h1 {
+
+            color: #102b50;
+
+            font-size: 32px;
+
+            font-weight: 700;
+
+            margin-bottom: 8px;
+        }
+
+
+        .header p {
+
+            color: #666;
+
+            font-size: 15px;
+        }
+
+
+        /* =====================================================
+           MAIN LAYOUT
+        ===================================================== */
+
+        .main {
+
+            display: grid;
+
+            grid-template-columns: 330px 1fr;
+
+            gap: 25px;
+
+            align-items: start;
+        }
+
+
+        /* =====================================================
+           CONTROL PANEL
+        ===================================================== */
+
+        .control-panel {
+
+            background: #ffffff;
+
+            padding: 25px;
+
+            border-radius: 16px;
+
+            box-shadow:
+                0 10px 35px
+                rgba(0, 0, 0, 0.08);
+
+            position: sticky;
+
+            top: 20px;
+        }
+
+
+        .control-panel h2 {
+
+            color: #102b50;
+
+            font-size: 22px;
+
+            margin-bottom: 22px;
+        }
+
+
+        /* =====================================================
+           FORM GROUP
+        ===================================================== */
+
+        .form-group {
+
+            margin-bottom: 20px;
+        }
+
+
+        .form-group label {
+
+            display: block;
+
+            font-size: 14px;
+
+            font-weight: 700;
+
+            color: #333;
+
+            margin-bottom: 8px;
+        }
+
+
+        .form-group input {
+
+            width: 100%;
+
+            padding: 13px;
+
+            border: 1px solid #cbd4df;
+
+            border-radius: 8px;
+
+            outline: none;
+
+            font-size: 15px;
+
+            transition: 0.2s;
+        }
+
+
+        .form-group input:focus {
+
+            border-color: #123f76;
+
+            box-shadow:
+                0 0 0 3px
+                rgba(18, 63, 118, 0.10);
+        }
+
+
+        /* =====================================================
+           BUTTON GROUP
+        ===================================================== */
+
+        .buttons {
+
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 10px;
+        }
+
+
+        /* =====================================================
+           BUTTON
+        ===================================================== */
+
+        button {
+
+            width: 100%;
+
+            padding: 13px;
+
+            border: none;
+
+            border-radius: 8px;
+
+            font-size: 15px;
+
+            font-weight: 700;
+
+            cursor: pointer;
+
+            transition:
+                0.2s ease;
+        }
+
+
+        button:hover {
+
+            transform: translateY(-1px);
+        }
+
+
+        button:active {
+
+            transform: translateY(0);
+        }
+
+
+        /* =====================================================
+           GENERATE
+        ===================================================== */
+
+        .generate-btn {
+
+            background: #123f76;
+
+            color: #ffffff;
+        }
+
+
+        .generate-btn:hover {
+
+            background: #0d315d;
+        }
+
+
+        /* =====================================================
+           DOWNLOAD
+        ===================================================== */
+
+        .download-btn {
+
+            background: #7b3fc6;
+
+            color: #ffffff;
+        }
+
+
+        .download-btn:hover {
+
+            background: #632fa7;
+        }
+
+
+        .download-btn:disabled {
+
+            background: #b9b9b9;
+
+            cursor: not-allowed;
+
+            opacity: 0.6;
+
+            transform: none;
+        }
+
+
+        /* =====================================================
+           RESET
+        ===================================================== */
+
+        .reset-btn {
+
+            background: #e7ebf0;
+
+            color: #333;
+        }
+
+
+        .reset-btn:hover {
+
+            background: #d8dee6;
+        }
+
+
+        /* =====================================================
+           STATUS
+        ===================================================== */
+
+        #status {
+
+            display: none;
+
+            margin-top: 15px;
+
+            padding: 12px;
+
+            border-radius: 8px;
+
+            font-size: 13px;
+
+            line-height: 1.5;
+        }
+
+
+        #status.success {
+
+            display: block;
+
+            background: #e9f8ef;
+
+            color: #14723f;
+        }
+
+
+        #status.error {
+
+            display: block;
+
+            background: #fff0f0;
+
+            color: #b42318;
+        }
+
+
+        /* =====================================================
+           INFORMATION
+        ===================================================== */
+
+        .information {
+
+            margin-top: 20px;
+
+            padding: 14px;
+
+            background: #f4f7fb;
+
+            border-left: 4px solid #123f76;
+
+            color: #555;
+
+            font-size: 13px;
+
+            line-height: 1.6;
+
+            border-radius: 4px;
+        }
+
+
+        .information strong {
+
+            color: #102b50;
+        }
+
+
+        /* =====================================================
+           PREVIEW PANEL
+        ===================================================== */
+
+        .preview-panel {
+
+            background: #ffffff;
+
+            padding: 20px;
+
+            border-radius: 16px;
+
+            box-shadow:
+                0 10px 35px
+                rgba(0, 0, 0, 0.08);
+        }
+
+
+        /* =====================================================
+           PREVIEW HEADER
+        ===================================================== */
+
+        .preview-header {
+
+            display: flex;
+
+            justify-content:
+                space-between;
+
+            align-items: center;
+
+            margin-bottom: 15px;
+        }
+
+
+        .preview-header h2 {
+
+            color: #102b50;
+
+            font-size: 20px;
+        }
+
+
+        .preview-size {
+
+            color: #777;
+
+            font-size: 13px;
+        }
+
+
+        /* =====================================================
+           CANVAS AREA
+        ===================================================== */
+
+        .canvas-wrapper {
+
+            width: 100%;
+
+            overflow: auto;
+
+            padding: 10px;
+
+            border-radius: 10px;
+
+            background: #eeeeee;
+        }
+
+
+        /* =====================================================
+           CANVAS
+        ===================================================== */
+
+        #certificateCanvas {
+
+            display: block;
+
+            width: 100%;
+
+            height: auto;
+
+            background: #ffffff;
+        }
+
+
+        /* =====================================================
+           RESPONSIVE
+        ===================================================== */
+
+        @media (max-width: 950px) {
+
+            .main {
+
+                grid-template-columns: 1fr;
+            }
+
+
+            .control-panel {
+
+                position: static;
+            }
+        }
+
+
+        @media (max-width: 600px) {
+
+            body {
+
+                padding: 12px;
+            }
+
+
+            .header h1 {
+
+                font-size: 24px;
+            }
+
+
+            .preview-header {
+
+                flex-direction: column;
+
+                align-items: flex-start;
+
+                gap: 5px;
+            }
+
+
+            .control-panel,
+            .preview-panel {
+
+                padding: 15px;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- =====================================================
+         MAIN CONTAINER
+    ===================================================== -->
+
+    <div class="container">
+
+
+        <!-- =================================================
+             HEADER
+        ================================================== -->
+
+        <header class="header">
+
+            <h1>
+                Certificate Generator
+            </h1>
+
+            <p>
+                Certificate of Participation
+            </p>
+
+        </header>
+
+
+        <!-- =================================================
+             MAIN CONTENT
+        ================================================== -->
+
+        <main class="main">
+
+
+            <!-- =============================================
+                 CONTROL PANEL
+            ============================================== -->
+
+            <section class="control-panel">
+
+
+                <h2>
+                    Participant Details
+                </h2>
+
+
+                <!-- =========================================
+                     NAME INPUT
+                ========================================== -->
+
+                <div class="form-group">
+
+                    <label for="participantName">
+                        Participant Name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="participantName"
+                        placeholder="Enter participant name"
+                        autocomplete="off"
+                    >
+
+                </div>
+
+
+                <!-- =========================================
+                     BUTTONS
+                ========================================== -->
+
+                <div class="buttons">
+
+
+                    <!-- GENERATE -->
+
+                    <button
+                        type="button"
+                        class="generate-btn"
+                        id="generateButton"
+                    >
+                        Generate Certificate
+                    </button>
+
+
+                    <!-- DOWNLOAD -->
+
+                    <button
+                        type="button"
+                        class="download-btn"
+                        id="downloadButton"
+                        disabled
+                    >
+                        Download Certificate
+                    </button>
+
+
+                    <!-- RESET -->
+
+                    <button
+                        type="button"
+                        class="reset-btn"
+                        id="resetButton"
+                    >
+                        Reset
+                    </button>
+
+
+                </div>
+
+
+                <!-- =========================================
+                     STATUS
+                ========================================== -->
+
+                <div id="status"></div>
+
+
+                <!-- =========================================
+                     INFORMATION
+                ========================================== -->
+
+                <div class="information">
+
+                    <strong>
+                        Certificate Information
+                    </strong>
+
+                    <br><br>
+
+                    Only the participant name will
+                    be changed.
+
+                    <br><br>
+
+                    <strong>
+                        Font:
+                    </strong>
+
+                    Times New Roman
+
+                    <br>
+
+                    <strong>
+                        Style:
+                    </strong>
+
+                    Bold
+
+                    <br>
+
+                    <strong>
+                        Size:
+                    </strong>
+
+                    48 pt
+
+                    <br><br>
+
+                    The original certificate design,
+                    border, logos, event information,
+                    date and signatures remain unchanged.
+
+                </div>
+
+
+            </section>
+
+
+            <!-- =============================================
+                 PREVIEW PANEL
+            ============================================== -->
+
+            <section class="preview-panel">
+
+
+                <div class="preview-header">
+
+                    <h2>
+                        Certificate Preview
+                    </h2>
+
+                    <span class="preview-size">
+                        2000 × 1414 px
+                    </span>
+
+                </div>
+
+
+                <div class="canvas-wrapper">
+
+                    <canvas
+                        id="certificateCanvas"
+                        width="2000"
+                        height="1414"
+                    ></canvas>
+
+                </div>
+
+
+            </section>
+
+
+        </main>
+
+
+    </div>
+
+
+    <!-- =====================================================
+         JAVASCRIPT
+    ===================================================== -->
+
+    <script>
+
+
+        /* =====================================================
+           ELEMENTS
+        ===================================================== */
+
+        const canvas =
+            document.getElementById(
+                "certificateCanvas"
+            );
+
+
+        const ctx =
+            canvas.getContext("2d");
+
+
+        const nameInput =
+            document.getElementById(
+                "participantName"
+            );
+
+
+        const generateButton =
+            document.getElementById(
+                "generateButton"
+            );
+
+
+        const downloadButton =
+            document.getElementById(
+                "downloadButton"
+            );
+
+
+        const resetButton =
+            document.getElementById(
+                "resetButton"
+            );
+
+
+        const status =
+            document.getElementById(
+                "status"
+            );
+
+
+        /* =====================================================
+           CERTIFICATE IMAGE
+
+           IMPORTANT:
+           participation.jpg must be in the SAME folder
+           as index.html.
+        ===================================================== */
+
+        const certificateImage =
+            new Image();
+
+
+        certificateImage.src =
+            "./participation.jpg";
+
+
+        /* =====================================================
+           STATE
+        ===================================================== */
+
+        let certificateGenerated =
+            false;
+
+
+        let imageLoaded =
+            false;
+
+
+        /* =====================================================
+           IMAGE LOAD
+        ===================================================== */
+
+        certificateImage.onload =
+            function () {
+
+                imageLoaded =
+                    true;
+
+                drawCertificate();
+
+            };
+
+
+        /* =====================================================
+           IMAGE ERROR
+        ===================================================== */
+
+        certificateImage.onerror =
+            function () {
+
+                imageLoaded =
+                    false;
+
+                showStatus(
+                    "Certificate image could not be loaded. Make sure participation.jpg is in the same folder as index.html.",
+                    false
+                );
+
+            };
+
+
+        /* =====================================================
+           DRAW CERTIFICATE
+        ===================================================== */
+
+        function drawCertificate() {
+
+
+            /* -----------------------------------------------
+               Make sure image is loaded
+            ------------------------------------------------ */
+
+            if (!imageLoaded) {
+
+                return;
+
+            }
+
+
+            /* -----------------------------------------------
+               Clear canvas
+            ------------------------------------------------ */
+
+            ctx.clearRect(
+                0,
+                0,
+                canvas.width,
+                canvas.height
+            );
+
+
+            /* -----------------------------------------------
+               Draw original certificate
+            ------------------------------------------------ */
+
+            ctx.drawImage(
+                certificateImage,
+                0,
+                0,
+                2000,
+                1414
+            );
+
+
+            /* -----------------------------------------------
+               Get participant name
+            ------------------------------------------------ */
+
+            const name =
+                nameInput.value.trim();
+
+
+            /* -----------------------------------------------
+               COVER ORIGINAL NAME AREA
+
+               Adjust these values if your original
+               name position is different.
+            ------------------------------------------------ */
+
+            ctx.fillStyle =
+                "#ffffff";
+
+
+            ctx.fillRect(
+                690,
+                705,
+                1080,
+                70
+            );
+
+
+            /* -----------------------------------------------
+               Draw participant name
+            ------------------------------------------------ */
+
+            if (name === "") {
+
+                return;
+
+            }
+
+
+            /*
+                48 pt at 96 DPI:
+
+                48 × 96 / 72 = 64 px
+
+                Therefore:
+                48pt = approximately 64px
+            */
+
+            let fontSize =
+                64;
+
+
+            /* -----------------------------------------------
+               Text settings
+            ------------------------------------------------ */
+
+            ctx.textAlign =
+                "left";
+
+
+            ctx.textBaseline =
+                "alphabetic";
+
+
+            ctx.fillStyle =
+                "#111111";
+
+
+            /* -----------------------------------------------
+               Times New Roman
+               Bold
+               48 pt
+            ------------------------------------------------ */
+
+            ctx.font =
+                `bold ${fontSize}px "Times New Roman", Times, serif`;
+
+
+            /* -----------------------------------------------
+               Reduce size ONLY if name is too long
+
+               Normal names remain exactly 48pt.
+            ------------------------------------------------ */
+
+            while (
+                ctx.measureText(name).width > 900 &&
+                fontSize > 40
+            ) {
+
+                fontSize--;
+
+                ctx.font =
+                    `bold ${fontSize}px "Times New Roman", Times, serif`;
+
+            }
+
+
+            /* -----------------------------------------------
+               Draw name
+            ------------------------------------------------ */
+
+            ctx.fillText(
+                name,
+                705,
+                758
+            );
+
+        }
+
+
+        /* =====================================================
+           GENERATE CERTIFICATE
+        ===================================================== */
+
+        generateButton.addEventListener(
+            "click",
+            function () {
+
+
+                const name =
+                    nameInput.value.trim();
+
+
+                /* -------------------------------------------
+                   Validate
+                -------------------------------------------- */
+
+                if (name === "") {
+
+                    showStatus(
+                        "Please enter the participant name.",
+                        false
+                    );
+
+                    nameInput.focus();
+
+                    return;
+
+                }
+
+
+                /* -------------------------------------------
+                   Check image
+                -------------------------------------------- */
+
+                if (!imageLoaded) {
+
+                    showStatus(
+                        "Certificate image is not loaded.",
+                        false
+                    );
+
+                    return;
+
+                }
+
+
+                /* -------------------------------------------
+                   Draw
+                -------------------------------------------- */
+
+                drawCertificate();
+
+
+                /* -------------------------------------------
+                   Update state
+                -------------------------------------------- */
+
+                certificateGenerated =
+                    true;
+
+
+                /* -------------------------------------------
+                   Enable download
+                -------------------------------------------- */
+
+                downloadButton.disabled =
+                    false;
+
+
+                /* -------------------------------------------
+                   Status
+                -------------------------------------------- */
+
+                showStatus(
+                    "✓ Certificate generated successfully. You can now download it.",
+                    true
+                );
+
+            }
+        );
+
+
+        /* =====================================================
+           DOWNLOAD CERTIFICATE
+        ===================================================== */
+
+        downloadButton.addEventListener(
+            "click",
+            function () {
+
+
+                /* -------------------------------------------
+                   Check generation
+                -------------------------------------------- */
+
+                if (!certificateGenerated) {
+
+                    showStatus(
+                        "Please generate the certificate first.",
+                        false
+                    );
+
+                    return;
+
+                }
+
+
+                /* -------------------------------------------
+                   Get name
+                -------------------------------------------- */
+
+                const name =
+                    nameInput.value.trim();
+
+
+                if (name === "") {
+
+                    showStatus(
+                        "Please enter the participant name.",
+                        false
+                    );
+
+                    return;
+
+                }
+
+
+                /* -------------------------------------------
+                   Redraw
+                -------------------------------------------- */
+
+                drawCertificate();
+
+
+                /* -------------------------------------------
+                   Create safe filename
+                -------------------------------------------- */
+
+                let safeName =
+                    name
+                        .replace(
+                            /[^a-zA-Z0-9\s]/g,
+                            ""
+                        )
+                        .trim()
+                        .replace(
+                            /\s+/g,
+                            "_"
+                        );
+
+
+                if (safeName === "") {
+
+                    safeName =
+                        "Participant";
+
+                }
+
+
+                /* -------------------------------------------
+                   Convert canvas to PNG
+                -------------------------------------------- */
+
+                const imageData =
+                    canvas.toDataURL(
+                        "image/png"
+                    );
+
+
+                /* -------------------------------------------
+                   Create download link
+                -------------------------------------------- */
+
+                const link =
+                    document.createElement(
+                        "a"
+                    );
+
+
+                link.href =
+                    imageData;
+
+
+                link.download =
+                    "Certificate_" +
+                    safeName +
+                    ".png";
+
+
+                /* -------------------------------------------
+                   Start download
+                -------------------------------------------- */
+
+                document
+                    .body
+                    .appendChild(link);
+
+
+                link.click();
+
+
+                document
+                    .body
+                    .removeChild(link);
+
+
+                /* -------------------------------------------
+                   Status
+                -------------------------------------------- */
+
+                showStatus(
+                    "✓ Certificate downloaded successfully.",
+                    true
+                );
+
+            }
+        );
+
+
+        /* =====================================================
+           RESET
+        ===================================================== */
+
+        resetButton.addEventListener(
+            "click",
+            function () {
+
+
+                /* -------------------------------------------
+                   Clear name
+                -------------------------------------------- */
+
+                nameInput.value =
+                    "";
+
+
+                /* -------------------------------------------
+                   Reset state
+                -------------------------------------------- */
+
+                certificateGenerated =
+                    false;
+
+
+                /* -------------------------------------------
+                   Disable download
+                -------------------------------------------- */
+
+                downloadButton.disabled =
+                    true;
+
+
+                /* -------------------------------------------
+                   Hide status
+                -------------------------------------------- */
+
+                hideStatus();
+
+
+                /* -------------------------------------------
+                   Draw original certificate
+                -------------------------------------------- */
+
+                drawCertificate();
+
+            }
+        );
+
+
+        /* =====================================================
+           ENTER KEY
+        ===================================================== */
+
+        nameInput.addEventListener(
+            "keydown",
+            function (event) {
+
+                if (
+                    event.key ===
+                    "Enter"
+                ) {
+
+                    generateButton.click();
+
+                }
+
+            }
+        );
+
+
+        /* =====================================================
+           STATUS MESSAGE
+        ===================================================== */
+
+        function showStatus(
+            message,
+            success
+        ) {
+
+
+            status.textContent =
+                message;
+
+
+            status.className =
+                success
+                    ? "success"
+                    : "error";
+
+
+            status.style.display =
+                "block";
+
+        }
+
+
+        /* =====================================================
+           HIDE STATUS
+        ===================================================== */
+
+        function hideStatus() {
+
+            status.textContent =
+                "";
+
+            status.className =
+                "";
+
+            status.style.display =
+                "none";
+
+        }
+
+
+    </script>
+
+
+</body>
+
+</html>
